@@ -1,0 +1,145 @@
+%{
+    #include <iostream>
+    #include <string>
+    #include <cstdlib>
+    #include "matrice.hpp"
+    #include "tablica_simbola.hpp"
+    
+    #define YYDEBUG     (1)
+
+    extern int yylex();
+
+    void yyerror(const std::string& poruka) {
+        std::cerr << poruka << std::endl;
+        exit(EXIT_FAILURE);
+    }
+
+    TablicaSimbola tablica;
+%}
+
+%union {
+    double d;
+    std::string* s;
+    Matrica* m;
+    std::vector<double>* v;
+    std::vector<std::vector<double>>* vv;
+}
+
+%token add_row add_column print
+%token<s> id
+%token<d> broj
+
+%type<m> E
+%type<v> NIZ_BROJEVA VRSTA
+%type<vv> NIZ_VRSTA
+
+%left '+' '-'
+%right UMINUS 
+%left '~'
+
+%%
+
+NIZ_NAREDBI: NIZ_NAREDBI naredba ';'
+    | naredba ';'
+    ;
+
+naredba: id '=' E {
+        tablica.dodajPromenljivu(*$1, *$3);
+        delete $1;
+        delete $3;
+    }
+    | print '(' E ')' {
+        std::cout << *$3 << std::endl;
+        delete $3;
+    }
+    | add_row '(' id ',' VRSTA ')' {
+        if (!tablica.postojiPromenljiva(*$3)) {
+            yyerror("Promenljiva '" + *$3 + "' nije definisa!");
+        }
+        Matrica* m = tablica.vratiPromenljivu(*$3);
+        m->dodajVrstu(*$5);
+        delete $3;
+        delete $5;
+    }
+    | add_column '(' id ',' VRSTA ')' {
+        if (!tablica.postojiPromenljiva(*$3)) {
+            yyerror("Promenljiva '" + *$3 + "' nije definisa!");
+        }
+        Matrica* m = tablica.vratiPromenljivu(*$3);
+        m->dodajKolonu(*$5);
+        delete $3;
+        delete $5;
+    }
+    ;
+
+E: E '+' E {
+        $$ = *$1 + *$3;
+        delete $1;
+        delete $3;
+    }
+    | E '-' E {
+        $$ = *$1 - *$3;
+        delete $1;
+        delete $3;
+    }
+    | '-' E %prec UMINUS {
+        $$ = -(*$2);
+        delete $2;
+    }
+    | '~' E {
+        $$ = ~(*$2);
+        delete $2;
+    }
+    | '[' NIZ_VRSTA ']' {
+        $$ = new Matrica(*$2);
+        delete $2;
+    }
+    | id {
+        if (!tablica.postojiPromenljiva(*$1)) {
+            yyerror("Promenljiva '" + *$1 + "' nije definisa!");
+        }
+        $$ = new Matrica(*tablica.vratiPromenljivu(*$1));
+        delete $1;
+    }
+    ;
+
+NIZ_VRSTA: NIZ_VRSTA ',' VRSTA {
+        $$ = $1;
+        $$->push_back(*$3);
+        delete $3;
+    }   
+    | VRSTA {
+        $$ = new std::vector<std::vector<double>>();
+        $$->push_back(*$1);
+        delete $1;
+    }
+    ;
+
+VRSTA: '[' NIZ_BROJEVA ']' {
+        $$ = $2;
+    }
+    ;
+
+NIZ_BROJEVA: NIZ_BROJEVA ',' broj {
+        $$ = $1;
+        $$->push_back($3);
+    }
+    | broj {
+        $$ = new std::vector<double>();
+        $$->push_back($1);
+    }
+    ;
+
+%%
+
+int main() {
+    //yydebug = 1;
+
+    if (yyparse() == 0) {
+        std::cout << "Sve ok!\n";
+    } else {
+        std::cout << "Nije ok!\n";
+    }
+
+    return 0;
+}

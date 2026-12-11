@@ -1,0 +1,26 @@
+// 1.
+// ovo je jednolinijski komentar
+m1 = [[1, 2.0, 3.1], [4, -5, 6]];
+m2 = [[1, 0, 1], [1, 0, 1]];
+
+// 2.
+print(m1);
+print([[1]]);
+print(m4);
+
+// 3.
+m4 = m1 + [[-1.5, 0, 0], [0, 1, 0]];
+m5 = m1 - m2;
+m6 = -m1;
+
+print(m1); 
+print(~m1);
+print(m4 + m5);
+
+// 4.
+addRow(m1, [7, -8, 9.1]);
+print(m1); 
+
+addColumn(m1, [1, 0, 0]);
+print(m1);
+//addColumn(m1, [5, -6]);
