@@ -13,6 +13,7 @@ Repozitorijum sadrži materijale sa časova vježbi iz predmeta Prevođenje prog
   - čas07: C++.
   - čas08: Sintaksna analiza naviše. _Bison_ - interaktivni parser (aritmetički izrazi).
   - čas09: _Bison_ - interaktivni parser (polinomi).
+  - čas10: C++ - nasleđivanje. _Bison_ - interaktivni parser (matrice).
   <!--
   - čas03: Programski jezik _Python_ - nastavak. _Flex_.
   - čas04: _Flex_ - nastavak. C++.
