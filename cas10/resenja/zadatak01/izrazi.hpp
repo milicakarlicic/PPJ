@@ -35,9 +35,9 @@ public:
     Konstanta(double vrednost)
         : m_vrednost(vrednost) {}
 
-    virtual void ispisi(std::ostream& izlaz) const override;
-    virtual double izracunaj(const TablicaSimbola& tablica) const override;
-    virtual Izraz* klon() const override;
+    void ispisi(std::ostream& izlaz) const override;
+    double izracunaj(const TablicaSimbola& tablica) const override;
+    Izraz* klon() const override;
 private:
     double m_vrednost;
 };
@@ -47,9 +47,9 @@ public:
     Promenljiva(const std::string& id)
         : m_id(id) {}
 
-    virtual void ispisi(std::ostream& izlaz) const override;
-    virtual double izracunaj(const TablicaSimbola& tablica) const override;
-    virtual Izraz* klon() const override;
+    void ispisi(std::ostream& izlaz) const override;
+    double izracunaj(const TablicaSimbola& tablica) const override;
+    Izraz* klon() const override;
 private:
     std::string m_id;
 };
@@ -62,7 +62,7 @@ public:
         : m_operand(operand) {}
     UnarniIzraz(const UnarniIzraz& izraz)
         : m_operand((izraz.m_operand)->klon()) {}
-    virtual ~UnarniIzraz() {
+    ~UnarniIzraz() {
         delete m_operand;
     }
 
@@ -76,9 +76,9 @@ public:
     Sinus(Izraz* operand)
         : UnarniIzraz(operand) {}
 
-    virtual void ispisi(std::ostream& izlaz) const override;
-    virtual double izracunaj(const TablicaSimbola& tablica) const override;
-    virtual Izraz* klon() const override;
+    void ispisi(std::ostream& izlaz) const override;
+    double izracunaj(const TablicaSimbola& tablica) const override;
+    Izraz* klon() const override;
 };
 
 class Kosinus : public UnarniIzraz {
@@ -86,9 +86,9 @@ public:
     Kosinus(Izraz* operand)
         : UnarniIzraz(operand) {}
 
-    virtual void ispisi(std::ostream& izlaz) const override;
-    virtual double izracunaj(const TablicaSimbola& tablica) const override;
-    virtual Izraz* klon() const override;
+    void ispisi(std::ostream& izlaz) const override;
+    double izracunaj(const TablicaSimbola& tablica) const override;
+    Izraz* klon() const override;
 };
 
 ////////////////////////////////////////////////////////
@@ -99,7 +99,7 @@ public:
         : m_levi(levi), m_desni(desni) {}
     BinarniIzraz(const BinarniIzraz& izraz)
         : m_levi((izraz.m_levi)->klon()), m_desni((izraz.m_desni)->klon()) {}
-    virtual ~BinarniIzraz() {
+    ~BinarniIzraz() {
         delete m_levi;
         delete m_desni;
     }
@@ -115,9 +115,9 @@ public:
     Sabiranje(Izraz* levi, Izraz* desni) 
         : BinarniIzraz(levi, desni) {}
 
-    virtual void ispisi(std::ostream& izlaz) const override;
-    virtual double izracunaj(const TablicaSimbola& tablica) const override;
-    virtual Izraz* klon() const override;
+    void ispisi(std::ostream& izlaz) const override;
+    double izracunaj(const TablicaSimbola& tablica) const override;
+    Izraz* klon() const override;
 };
 
 class Mnozenje : public BinarniIzraz {
@@ -125,9 +125,9 @@ public:
     Mnozenje(Izraz* levi, Izraz* desni) 
         : BinarniIzraz(levi, desni) {}
 
-    virtual void ispisi(std::ostream& izlaz) const override;
-    virtual double izracunaj(const TablicaSimbola& tablica) const override;
-    virtual Izraz* klon() const override;
+    void ispisi(std::ostream& izlaz) const override;
+    double izracunaj(const TablicaSimbola& tablica) const override;
+    Izraz* klon() const override;
 };
 
 ////////////////////////////////////////////////////////

@@ -1,0 +1,106 @@
+%{
+    #include <iostream>
+    #include <cstdlib>
+    #include <string>
+    #include "tablica_simbola.hpp"
+    #include "sintaksno_stablo.hpp"
+
+    void yyerror(const std::string& poruka) {
+        std::cerr << poruka << std::endl;
+        exit(EXIT_FAILURE);
+    }
+
+    extern int yylex();
+
+    TablicaSimbola tablica;
+
+    ASTCvor* koren = nullptr;
+%}
+
+%union {
+    ASTCvor* c;
+    std::string* s;
+    double d;
+}
+
+%token def print jednako
+%token<s> id
+%token<d> broj
+
+%type<c> E NAREDBA NIZ_NAREDBI
+
+%left '+'
+%left '*'
+%right '-'
+
+%%
+
+PROGRAM: NIZ_NAREDBI {
+        // dodajemo pravilo kako bismo sacuvali koren stabla
+        koren = $1;
+    }
+
+NIZ_NAREDBI: NIZ_NAREDBI NAREDBA ';' {
+        NizNaredbiCvor* niz = dynamic_cast<NizNaredbiCvor*>($1);
+        niz->dodajNaredbu($2);
+        $$ = niz;
+    }
+    | NAREDBA ';' {
+        NizNaredbiCvor* niz = new NizNaredbiCvor();
+        niz->dodajNaredbu($1);
+        $$ = niz;
+    }
+
+NAREDBA: def id '=' E {
+        $$ = new DefinicijaCvor(*$2, $4);
+        delete $2;
+    }
+    | print '(' E ')' {
+        $$ = new IspisCvor($3);
+    }
+    | id '=' E {
+        $$ = new DodelaCvor(*$1, $3);
+        delete $1;
+    }
+    | E jednako E {
+        $$ = new JednakostCvor($1, $3);
+    }
+
+E: E '+' E {
+        $$ = new SabiranjeCvor($1, $3);
+    }
+    | E '*' E {
+        $$ = new MnozenjeCvor($1, $3);
+    }
+    | '-' E {
+        $$ = new UnarniMinusCvor($2);
+    }
+    | '(' E ')' {
+        $$ = $2;
+    }
+    | id {
+        $$ = new PromenljivaCvor(*$1);
+        delete $1;
+    }
+    | broj {
+        $$ = new KonstantaCvor($1);
+    }
+
+%%
+
+int main() {
+    if (yyparse() == 0) {
+        std::cout << "Sve ok!\n";
+    } else {
+        std::cout << "Nije ok!\n";
+        return -1;
+    }
+
+    std::cout << "===========================\n";
+    // std::cout << *koren;
+    koren->interpretiraj(tablica);
+
+    delete koren;
+
+    return 0;
+}
