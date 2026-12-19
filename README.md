@@ -11,9 +11,10 @@ Repozitorijum sadrži materijale sa časova vježbi iz predmeta Prevođenje prog
     _Online_ [alat](https://www.cs.princeton.edu/courses/archive/spring20/cos320/LL1/) za LL(1) gramatike.
   - čas06: Sintaksna analiza naniže - vježba.
   - čas07: C++.
-  - čas08: Sintaksna analiza naviše. _bison_ - interaktivni parser (aritmetički izrazi).
-  - čas09: _bison_ - interaktivni parser (polinomi).
-  - čas10: C++ - nasleđivanje. _bison_ - interaktivni parser (matrice).
+  - čas08: Sintaksna analiza naviše. _Bison_ - interaktivni parser (aritmetički izrazi).
+  - čas09: _Bison_ - interaktivni parser (polinomi).
+  - čas10: C++ - nasleđivanje. _Bison_ - interaktivni parser (matrice).
+  - čas11: _Bison_ - sintaksno stablo (aritmetički izrazi).
   <!--
   - čas03: Programski jezik _Python_ - nastavak. _Flex_.
   - čas04: _Flex_ - nastavak. C++.
