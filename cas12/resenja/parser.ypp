@@ -1,0 +1,126 @@
+%{
+    #include <iostream>
+    #include <cstdlib>
+    #include <string>
+    #include "tablica_simbola.hpp"
+    #include "sintaksno_stablo.hpp"
+
+    #define YYDEBUG         (1)
+
+    void yyerror(const std::string& poruka) {
+        std::cerr << poruka << std::endl;
+        exit(EXIT_FAILURE);
+    }
+
+    extern int yylex();
+
+    TablicaSimbola tablica;
+
+    ASTCvor* koren = nullptr;
+%}
+
+%union {
+    ASTCvor* c;
+    std::string* s;
+    int i;
+}
+
+%token begin_token end_token dodela_token 
+%token while_token print_token do_token
+%token if_token then_token else_token
+%token<s> id_token
+%token<i> broj_token
+
+%type<c> E USLOV BLOK NIZ_NAREDBI NAREDBA
+
+%nonassoc if_no_else_token
+%nonassoc else_token
+
+%left '<' '>'
+%left '+' '-'
+
+%%
+
+PROGRAM: begin_token NIZ_NAREDBI end_token '.' {
+        koren = new ProgramCvor($2);
+    }
+
+NIZ_NAREDBI: NIZ_NAREDBI NAREDBA {
+        NizNaredbiCvor* niz = dynamic_cast<NizNaredbiCvor*>($1);
+        if (niz == nullptr) {
+            yyerror("Nije moguce izvrsiti kastovanje!");
+        }
+        niz->dodajNaredbu($2);
+        $$ = niz;
+    }
+    | NAREDBA {
+        NizNaredbiCvor* niz = new NizNaredbiCvor();
+        niz->dodajNaredbu($1);
+        $$ = niz;
+    }
+
+NAREDBA: id_token dodela_token E ';' {
+        $$ = new DodelaCvor(*$1, $3);
+        delete $1;
+    }
+    | print_token '(' E ')' ';' {
+        $$ = new IspisCvor($3);
+    }
+    | while_token USLOV do_token BLOK {
+        $$ = new PetljaCvor($2, $4);
+    }
+    | if_token USLOV then_token BLOK %prec if_no_else_token {
+        $$ = new IfCvor($2, $4);
+    }
+    | if_token USLOV then_token BLOK else_token BLOK {
+        $$ = new IfElseCvor($2, $4, $6);
+    }
+
+BLOK: begin_token NIZ_NAREDBI end_token {
+        $$ = new BlokCvor($2, true);
+    }
+    | NAREDBA {
+        $$ = new BlokCvor($1, false);
+    }
+
+E: E '+' E {
+        $$ = new SabiranjeCvor($1, $3);
+    }
+    | E '-' E {
+        $$ = new OduzimanjeCvor($1, $3);
+    }
+    | id_token {
+        $$ = new PromenljivaCvor(*$1);
+        delete $1;
+    }
+    | broj_token {
+        $$ = new KonstantaCvor($1);
+    }
+
+USLOV: E '<' E {
+        $$ = new ManjeCvor($1, $3);
+    }
+    | E '>' E {
+        $$ = new VeceCvor($1, $3);
+    }
+
+%%
+
+int main() {
+    // yydebug = 1;
+
+    if (yyparse() == 0) {
+        std::cout << "Sve ok!\n";
+    } else {
+        std::cout << "Nije ok!\n";
+        return -1;
+    }
+
+    std::cout << "=====================================\n";
+    // std::cout << *koren;
+    koren->interpretiraj(tablica);
+
+    delete koren;
+
+    return 0;
+}
