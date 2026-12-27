@@ -1,4 +1,13 @@
 %{
+    // Koraci za implementaciju sintaksnog stabla:
+    //     1. lekser
+    //     2. parser
+    //     3. Makefile
+    //     4. tablica_simbola
+    //     5. sintaksno_stablo
+    //     6. akcije
+
+
     #include <iostream>
     #include <cstdlib>
     #include <string>
